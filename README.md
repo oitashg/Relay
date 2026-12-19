@@ -2,6 +2,18 @@
 
 **Relay** is a Chrome extension (Manifest V3) and Next.js web app that moves conversations across any AI chat app — including ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Mistral, Poe, Copilot, and other web AI chats — without losing context.
 
+## Quick Start (Try Relay in 30 Seconds)
+
+- **Live Web App:** https://relay-web-lic77ph3ua-el.a.run.app
+- **Download Chrome Extension:** [Download relay-extension.zip (v1.0.0)](https://github.com/oitashg/Relay/releases/latest/download/relay-extension.zip) *(unpacked MV3 extension — not yet listed on the Chrome Web Store; no local backend setup required)*
+
+1. Download and unzip `relay-extension.zip`.
+2. Open `chrome://extensions` in Chrome, enable **Developer mode** (top right), click **Load unpacked**, and select the unzipped **`extension/`** folder.
+3. Open [Relay Connect](https://relay-web-lic77ph3ua-el.a.run.app/connect) and sign in with Google.
+4. Click the **Relay** icon in your Chrome toolbar, click **Connect Browser**, then open any AI chat app and click **Brief This Chat**.
+
+> **Try without installing the extension:** Sign in on [Relay](https://relay-web-lic77ph3ua-el.a.run.app/connect), open [Paste Transcript](https://relay-web-lic77ph3ua-el.a.run.app/new), and click **Load Sample Chat** to generate, review, and edit a structured handoff brief directly in your browser.
+
 ## Architecture
 
 ```mermaid
