@@ -416,7 +416,7 @@ describe("Chrome MV3 extension safety guardrails", () => {
     const background = readExtFile("background.js");
     const popup = readExtFile("popup.js");
     const expectedDefault =
-      'const DEFAULT_SERVER_URL = "https://relay-web-lic77ph3ua-el.a.run.app";';
+      'const DEFAULT_SERVER_URL = "https://relay-web-515971250970.asia-south1.run.app";';
 
     expect(background).toContain(expectedDefault);
     expect(popup).toContain(expectedDefault);

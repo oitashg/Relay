@@ -1,6 +1,6 @@
 "use strict";
 
-const DEFAULT_SERVER_URL = "https://relay-web-lic77ph3ua-el.a.run.app";
+const DEFAULT_SERVER_URL = "https://relay-web-515971250970.asia-south1.run.app";
 
 function normalizeServerUrl(raw) {
   const trimmed = String(raw || DEFAULT_SERVER_URL).trim().replace(/\/+$/, "");

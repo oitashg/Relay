@@ -223,6 +223,14 @@ else
     --condition=None \
     --project="${PROJECT_ID}" \
     --quiet
+
+  # Grant build SA storage.buckets.get on the staging bucket so Cloud Build preflight validation succeeds.
+  gcloud storage buckets add-iam-policy-binding "gs://${BUILD_BUCKET}" \
+    --member="serviceAccount:${BUILD_SA_EMAIL}" \
+    --role="roles/storage.legacyBucketReader" \
+    --condition=None \
+    --project="${PROJECT_ID}" \
+    --quiet
 fi
 
 log "6/9 Provisioning Firestore Native database in ${REGION}..."
