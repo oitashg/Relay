@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relay — AI Chat Handoff</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 9h14l-4-4" />
+            <path d="M19 15H5l4 4" />
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">Relay</div>
+          <div class="site-status">
+            <span id="site-dot" class="site-dot" aria-hidden="true"></span>
+            <span id="site-pill" class="site-pill">Checking tab...</span>
+          </div>
+        </div>
+      </div>
+      <button id="toggle-settings-btn" type="button" class="btn btn-header btn-sm">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        Settings
+      </button>
+    </header>
+
+    <section id="connect-card" class="card connect-card hidden">
+      <div id="connect-title" class="connect-title">Connect your Relay account</div>
+      <p id="connect-hint" class="hint" style="margin-top: 3px; margin-bottom: 10px">
+        1. Sign in with Google on Relay. 2. Click the Relay icon again and choose Connect Browser.
+      </p>
+      <button id="one-click-connect-btn" type="button" class="btn btn-primary btn-full hidden">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        Connect Browser
+      </button>
+      <button id="start-signin-btn" type="button" class="btn btn-primary btn-full">
+        Open Relay &amp; Sign In
+      </button>
+    </section>
+
+    <section id="settings-panel" class="card hidden">
+      <div class="field">
+        <label for="server-url-input">Relay Server URL</label>
+        <input
+          id="server-url-input"
+          type="url"
+          placeholder="https://relay-web-lic77ph3ua-el.a.run.app"
+        />
+      </div>
+      <div class="row">
+        <button id="save-settings-btn" type="button" class="btn btn-primary btn-sm">
+          Save &amp; Test
+        </button>
+        <button id="open-connect-btn" type="button" class="btn btn-sm">
+          Open Relay
+        </button>
+        <button id="signout-ext-btn" type="button" class="btn btn-sm btn-danger-outline">
+          Disconnect
+        </button>
+      </div>
+    </section>
+
+    <div id="status-banner" class="banner hidden"></div>
+
+    <section class="card action-card">
+      <button id="save-chat-btn" type="button" class="btn btn-primary btn-full" disabled>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+        </svg>
+        <span id="save-chat-label">Brief This Chat</span>
+      </button>
+      <p class="hint">
+        Reads this chat only when you click Brief This Chat. Never auto-sends when loading.
+      </p>
+      <div id="post-save-actions" class="row hidden" style="margin-top: 8px">
+        <button id="review-brief-btn" type="button" class="btn btn-primary btn-full">
+          Review &amp; Edit in Relay →
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between" style="margin-bottom: 8px">
+        <strong class="section-label">Saved Briefs</strong>
+        <button id="refresh-btn" type="button" class="btn btn-sm">Refresh</button>
+      </div>
+      <div class="search-wrap">
+        <svg
+          class="search-icon"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          class="search-input"
+          placeholder="Filter briefs..."
+        />
+      </div>
+      <div id="briefs-list" class="briefs-list">
+        <p class="hint">Sign in and connect Relay above to view your briefs.</p>
+      </div>
+      <div id="clipboard-fallback" class="hidden" style="margin-top: 8px">
+        <button id="copy-fallback-btn" type="button" class="btn btn-sm btn-full">
+          Copy Handoff Brief to Clipboard
+        </button>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      Click-only capture · Raw chats discarded · Never auto-sends
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

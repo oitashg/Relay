@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+data/
+coverage/
+evals/last-report.json
+.DS_Store
+tsconfig.tsbuildinfo

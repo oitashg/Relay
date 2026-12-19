@@ -1,0 +1,153 @@
+[
+  {
+    "id": "sample-brief-chatgpt-auth",
+    "uid": "local-dev-user",
+    "title": "JWT Refresh Flow Refactor in Next.js",
+    "sourceApp": "chatgpt",
+    "sourceUrl": "https://chatgpt.com/c/example-auth-refactor",
+    "turnCount": 14,
+    "approxCharCount": 11420,
+    "modelUsed": "gemini-3.5-flash-lite",
+    "goalAndStatus": "Goal: Implement silent JWT refresh with HttpOnly cookies in Next.js App Router. Status: Server middleware and rotation endpoint are designed; still need to wire client retry interceptor.",
+    "decisions": [
+      {
+        "decision": "Store refresh tokens in HttpOnly Secure SameSite=Lax cookies instead of localStorage",
+        "rationale": "Prevents XSS token theft while keeping same-site SSR ergonomics.",
+        "status": "final"
+      },
+      {
+        "decision": "Use single-use rotating refresh tokens in Redis",
+        "rationale": "Initially planned stateless refresh JWTs, then replaced so compromised tokens can be revoked immediately.",
+        "status": "replaced",
+        "replacedBy": "Use stateful rotating refresh tokens stored as SHA-256 hashes in Firestore"
+      },
+      {
+        "decision": "Use 15-minute access token TTL with 7-day refresh TTL",
+        "rationale": "Balances security window against refresh frequency; may shorten to 5 minutes after load test.",
+        "status": "tentative"
+      }
+    ],
+    "triedAndFailed": [
+      {
+        "attempt": "Mutating response cookies inside a Next.js Server Component render",
+        "outcome": "Failed because Next.js forbids Set-Cookie headers during Server Component rendering; moved cookie rotation to Route Handler."
+      }
+    ],
+    "userPreferences": [
+      "Prefer TypeScript strict mode with Zod validation",
+      "Keep external dependencies minimal — use jose instead of jsonwebtoken"
+    ],
+    "keySnippets": [
+      {
+        "label": "Session cookie options",
+        "language": "typescript",
+        "content": "export const COOKIE_OPTS = {\n  httpOnly: true,\n  sameSite: \"lax\" as const,\n  secure: process.env.NODE_ENV === \"production\",\n  path: \"/\",\n  maxAge: 60 * 60 * 24 * 7\n};"
+      }
+    ],
+    "nextSteps": [
+      "Implement fetch wrapper with single-flight 401 refresh lock",
+      "Add unit tests for concurrent refresh race conditions"
+    ],
+    "notCaptured": [
+      "1 uploaded sequence diagram PNG in turn 2"
+    ],
+    "createdAt": "2026-12-17T09:15:00.000Z",
+    "updatedAt": "2026-12-17T09:42:00.000Z"
+  },
+  {
+    "id": "sample-brief-claude-billing",
+    "uid": "local-dev-user",
+    "title": "PostgreSQL Partitioning for Invoice Events",
+    "sourceApp": "claude",
+    "sourceUrl": "https://claude.ai/chat/example-pg-partition",
+    "turnCount": 10,
+    "approxCharCount": 8930,
+    "modelUsed": "gemini-3.5-flash-lite",
+    "goalAndStatus": "Goal: Partition a 120M-row invoice_events table by month without downtime. Status: DDL and backfill batch script are drafted; staging dry-run pending.",
+    "decisions": [
+      {
+        "decision": "Use native PostgreSQL declarative RANGE partitioning on created_at (monthly)",
+        "rationale": "Supports fast partition pruning and instant old-partition drop without VACUUM FULL.",
+        "status": "final"
+      },
+      {
+        "decision": "Backfill historical rows in 50,000-row chunks with 200ms sleep",
+        "rationale": "Keeps replication lag below 500ms during peak hours.",
+        "status": "tentative"
+      }
+    ],
+    "triedAndFailed": [
+      {
+        "attempt": "Creating a single primary key on (id) alone for the partitioned table",
+        "outcome": "Rejected by PostgreSQL because unique constraints on partitioned tables must include the partition key (id, created_at)."
+      }
+    ],
+    "userPreferences": [
+      "Always include idempotent IF NOT EXISTS guards in SQL migrations",
+      "Prefer concise diffs without rewriting unrelated indexes"
+    ],
+    "keySnippets": [
+      {
+        "label": "Partitioned table DDL",
+        "language": "sql",
+        "content": "CREATE TABLE IF NOT EXISTS invoice_events_v2 (\n  id UUID NOT NULL,\n  account_id TEXT NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL,\n  payload JSONB NOT NULL,\n  PRIMARY KEY (id, created_at)\n) PARTITION BY RANGE (created_at);"
+      }
+    ],
+    "nextSteps": [
+      "Run backfill dry-run on staging snapshot and measure WAL volume",
+      "Verify query plans use partition pruning for account_id + date range queries"
+    ],
+    "notCaptured": [
+      "1 attached CSV schema export in turn 1"
+    ],
+    "createdAt": "2026-12-17T14:10:00.000Z",
+    "updatedAt": "2026-12-17T14:35:00.000Z"
+  },
+  {
+    "id": "sample-brief-gemini-cloudrun",
+    "uid": "local-dev-user",
+    "title": "Cloud Run Cold Start Optimization",
+    "sourceApp": "gemini",
+    "sourceUrl": "https://gemini.google.com/app/example-cold-start",
+    "turnCount": 8,
+    "approxCharCount": 5640,
+    "modelUsed": "gemini-3.5-flash-lite",
+    "goalAndStatus": "Goal: Cut Cloud Run Next.js cold starts below 1.2s while keeping min-instances=0 for a $5/month budget. Status: Standalone build reduced image to 145 MB; health endpoint verified.",
+    "decisions": [
+      {
+        "decision": "Use Next.js output: 'standalone' on node:22-slim",
+        "rationale": "Cuts image size from ~950 MB to ~145 MB and removes devDependencies.",
+        "status": "final"
+      },
+      {
+        "decision": "Keep min-instances=0 and max-instances=2",
+        "rationale": "Required to stay inside the $5/month cap with zero idle compute charges.",
+        "status": "final"
+      }
+    ],
+    "triedAndFailed": [
+      {
+        "attempt": "Bundling @google-cloud/firestore through webpack",
+        "outcome": "Caused gRPC proto file lookup errors at runtime; resolved by adding @google-cloud/firestore to serverExternalPackages."
+      }
+    ],
+    "userPreferences": [
+      "Deployment region is asia-south1 (Mumbai)",
+      "Hard monthly budget cap is $5 USD"
+    ],
+    "keySnippets": [
+      {
+        "label": "next.config.ts external packages",
+        "language": "typescript",
+        "content": "const nextConfig = {\n  output: \"standalone\",\n  serverExternalPackages: [\"@google-cloud/firestore\", \"@google/genai\"]\n};"
+      }
+    ],
+    "nextSteps": [
+      "Measure p95 cold-start latency from Mumbai after Phase 5 deploy",
+      "Confirm /api/health responds in under 10ms when warm"
+    ],
+    "notCaptured": [],
+    "createdAt": "2026-12-18T08:00:00.000Z",
+    "updatedAt": "2026-12-18T08:20:00.000Z"
+  }
+]

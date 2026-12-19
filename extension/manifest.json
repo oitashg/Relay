@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Relay — AI Chat Handoff",
+  "version": "0.1.0",
+  "description": "Save a structured handoff brief from any AI chat app on click and load it into a new chat without auto-sending.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://localhost:3000/*", "https://*.run.app/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Relay — Save or Load Handoff Brief"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "displayName": "[Relay] Cloud Run Container Memory OOM Risk (P95 >= 90%) - relay-web",
+  "combiner": "OR",
+  "documentation": {
+    "content": "Relay Cloud Run container P95 memory utilization reached >=90% of its 512Mi limit. Inspect large transcript handling or consider raising memory to 1Gi if needed.",
+    "mimeType": "text/markdown"
+  },
+  "conditions": [
+    {
+      "displayName": "P95 container memory utilization >= 90% on relay-web",
+      "conditionPrometheusQueryLanguage": {
+        "query": "histogram_quantile(0.95, sum(rate(run_googleapis_com:container_memory_utilizations_bucket{monitored_resource=\"cloud_run_revision\", service_name=\"relay-web\"}[5m])) by (le, service_name, location)) >= 0.90",
+        "duration": "300s",
+        "evaluationInterval": "60s"
+      }
+    }
+  ],
+  "userLabels": {
+    "service": "relay-web",
+    "severity": "critical",
+    "tier": "saturation",
+    "created-with-google-skill": "cloud-run-alert-configuration"
+  }
+}

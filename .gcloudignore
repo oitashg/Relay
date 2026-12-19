@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+data/
+coverage/
+evals/
+tests/
+extension/
+infra/
+README.md
+DECISIONS.md
+.DS_Store

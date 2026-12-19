@@ -1,0 +1,31 @@
+{
+  "displayName": "[Relay] Gemini Brief Generation Errors (>=3 in 5m) - relay-web",
+  "combiner": "OR",
+  "documentation": {
+    "content": "Relay logged 3 or more `Gemini brief generation failed` errors within 5 minutes.\n\nInspect details:\n`gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"relay-web\" AND jsonPayload.message=\"Gemini brief generation failed\"' --limit=20`",
+    "mimeType": "text/markdown"
+  },
+  "conditions": [
+    {
+      "displayName": "relay_gemini_errors > 2 in 5 minutes",
+      "conditionThreshold": {
+        "filter": "metric.type=\"logging.googleapis.com/user/relay_gemini_errors\" AND resource.type=\"cloud_run_revision\"",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 2,
+        "duration": "0s",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ]
+      }
+    }
+  ],
+  "userLabels": {
+    "service": "relay-web",
+    "severity": "warning",
+    "created-with-google-skill": "cloud-run-alert-configuration"
+  }
+}
